@@ -105,6 +105,7 @@ if __name__ == "__main__":
     parser.add_argument('-e', '--eccentric', action='store_true', default=False)
     # parser.add_argument('-l', '--parallel', action='store_true', default=False)
     # parser.add_argument('-t', '--nthreads', default=4)
+    parser.add_argument('-k', '--nknown', default=0)
     parser.add_argument('-r', '--readcovar', action='store_true', default=False)
     parser.add_argument('-s', '--save', action='store_true', default=False)
     parser.add_argument('-p', '--plot', action='store_true', default=False)
@@ -117,6 +118,7 @@ if __name__ == "__main__":
     run_id = args.run_id
     verbose = args.verbose
     eccentric = args.eccentric
+    nknown = int(args.nknown)
     # parallel = args.parallel
     # nthreads = args.nthreads
     inputfile = args.inputfile
@@ -236,11 +238,23 @@ if __name__ == "__main__":
         
         m_basis, p_basis, phi_basis, ecc_basis, omega_basis = construct_parameter_grid(config, eccentric=eccentric, verbose=verbose)
 
+        if int(nknown)==0:
+            known_planets = np.array([[],[],[],[],[]]).T
+
+        else:
+
+            K_0 = np.array(config['K_0'].split(','), dtype=float)[:nknown]
+            period_0 = np.array(config['period_0'].split(','), dtype=float)[:nknown]
+            phi_0 = np.array(config['phi_0'].split(','), dtype=float)[:nknown]
+            ecc_0 = np.array(config['ecc_0'].split(','), dtype=float)[:nknown]
+            omega_0 = np.array(config['omega_0'].split(','), dtype=float)[:nknown]
+
+            known_planets = np.array([K_0, period_0, phi_0, ecc_0, omega_0]).T
         
         fisher_start = time.time()
         
         uncertainties[star] = fisher_progression(n_obs_to_use, Sigma, obstime, instruments, mstar,
-                               mass, period, phi_basis,
+                               mass, period, phi_basis, known_planets=known_planets,
                                ecc=ecc, omega_basis=omega_basis, eccentric=eccentric)
         n_obs_arr[star] = n_obs_to_use
     

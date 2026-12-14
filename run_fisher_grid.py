@@ -6,7 +6,7 @@ import covariance
 
 from plot_fisher import plot_sensitivity
 
-from fisher import fisher_grid_parallel, fisher_grid_series, fisher_grid_series_two, construct_parameter_grid
+from fisher import fisher_grid_parallel, fisher_grid_series, construct_parameter_grid
 
 
 def recast_bool(string):
@@ -120,7 +120,7 @@ if __name__ == "__main__":
     verbose = args.verbose
     parallel = args.parallel
     eccentric = args.eccentric
-    nknown = args.nknown
+    nknown = int(args.nknown)
     nthreads = args.nthreads
     inputfile = args.inputfile
     starfile = args.starfile
@@ -241,15 +241,27 @@ if __name__ == "__main__":
     
     m_basis, p_basis, phi_basis, ecc_basis, omega_basis = construct_parameter_grid(config, eccentric=eccentric, verbose=verbose)
 
+    if int(nknown)==0:
+        known_planets = np.array([[],[],[],[],[]]).T
+
+    else:
+
+        K_0 = np.array(config['K_0'].split(','), dtype=float)[:nknown]
+        period_0 = np.array(config['period_0'].split(','), dtype=float)[:nknown]
+        phi_0 = np.array(config['phi_0'].split(','), dtype=float)[:nknown]
+        ecc_0 = np.array(config['ecc_0'].split(','), dtype=float)[:nknown]
+        omega_0 = np.array(config['omega_0'].split(','), dtype=float)[:nknown]
+
+        known_planets = np.array([K_0, period_0, phi_0, ecc_0, omega_0]).T
     
     fisher_start = time.time()
-    
+
     if parallel:
         p_args={'obstime':obstime, 'gamma_mask':gamma_mask,
               'isigma':Sigma_inv, 'mstar':mstar, 'eccentric':eccentric,
               'p_basis':p_basis,'phi_basis':phi_basis,
               'ecc_basis':ecc_basis,'omega_basis':omega_basis,
-              'verbose':verbose} 
+              'verbose':verbose, 'known_planets':known_planets} 
         func = partial(fisher_grid_parallel, p_args)
 
         pool=ThreadPool(nthreads)
@@ -262,20 +274,9 @@ if __name__ == "__main__":
             uncertainties = np.transpose(uncertainties, (1,0,2,3))
             
     else:
-        
-        if int(nknown)==0:
-            uncertainties = fisher_grid_series(Sigma_inv, obstime, gamma_mask, mstar,
-                                   m_basis, p_basis, phi_basis, ecc_basis=ecc_basis, omega_basis=omega_basis,
-                                   eccentric=eccentric)
-        elif int(nknown)==1:
-            
-            params_0 = np.array([float(config['K_0']),float(config['period_0']),float(config['phi_0']),float(config['ecc_0']),float(config['omega_0'])])   
-            
-            uncertainties = fisher_grid_series_two(Sigma_inv, obstime, gamma_mask, mstar,
-                                   m_basis, p_basis, phi_basis, params_0, ecc_basis=ecc_basis, omega_basis=omega_basis,
-                                   eccentric=eccentric)
-        else:
-            print('Not yet implemented for >=1 known planet.')
+        uncertainties = fisher_grid_series(Sigma_inv, obstime, gamma_mask, mstar,
+                                m_basis, p_basis, phi_basis, ecc_basis=ecc_basis, omega_basis=omega_basis,
+                                eccentric=eccentric, known_planets=known_planets)
 
     Ck=np.array(uncertainties[0], dtype=float)
     Cp=np.array(uncertainties[1], dtype=float)
