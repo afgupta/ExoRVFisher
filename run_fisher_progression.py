@@ -73,6 +73,9 @@ if __name__ == "__main__":
                                  parameters for the Fisher information
                                  calculation - see example file for format and
                                  available parameters
+        nknown (-k, int): number of known planets in the system, excluding the 
+                    newest planet for which Fisher information is being
+                    computed
         eccentric (-e, bool): if True, Fisher information is computed using a
                               full Keplerian model instead of a simple sinusoid
         readcovar (-r, bool): if True, reads covariance matrix from existing file
