@@ -8,7 +8,8 @@ config.update('jax_enable_x64', True)
 
 import jax.numpy as jnp
 import jax
-from exoplanet_core.jax import ops
+
+from jaxoplanet.core.kepler import kepler
 
 import warnings
 
@@ -28,7 +29,7 @@ def rv_model_ecc(params, t):
 
     mean_anom = 2. * np.pi * t / period + phi
 
-    cosf, sinf = ops.kepler(mean_anom, ecc + jnp.zeros_like(mean_anom))
+    sinf, cosf = kepler(mean_anom, ecc)
 
     return K * (jnp.cos(omega) * (cosf + ecc) - jnp.sin(omega) * sinf)
 jac_ecc = jax.jit(jax.jacobian(rv_model_ecc))
