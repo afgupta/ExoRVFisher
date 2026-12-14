@@ -37,6 +37,9 @@ jac_ecc = jax.jit(jax.jacobian(rv_model_ecc))
 def fisher_keplerian_gamma(jac, Sigma_inv, obstime, K, period, phi, gamma_mask,
                            ecc=0, omega=0, eccentric=False):
     if eccentric:
+        if ecc == 0:
+            ecc = 1e-6 # pad eccentricity to avoid undefined omega
+
         params=jnp.array([K, period, phi, ecc, omega], dtype=float)
     else:
         params=jnp.array([K, period, phi])
@@ -62,10 +65,15 @@ def fisher_keplerian_gamma(jac, Sigma_inv, obstime, K, period, phi, gamma_mask,
 def fisher_two_keplerian_gamma(jac_0, jac, Sigma_inv, obstime, params_0, K, period, phi, gamma_mask,
                            ecc=0, omega=0, eccentric=False):
     if eccentric:
+        if ecc == 0:
+            ecc = 1e-6 # pad eccentricity to avoid undefined omega
+
         params=jnp.array([K, period, phi, ecc, omega], dtype=float)
     else:
         params=jnp.array([K, period, phi])
 
+    if params_0[3] == 0:
+        params_0[3] = 1e-6 # pad eccentricity to avoid undefined omega
 
     J_kep_0 = jac_0(params_0, obstime)
     J_kep = jac(params, obstime)
