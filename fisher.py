@@ -95,6 +95,34 @@ def fisher_two_keplerian_gamma(jac_0, jac, Sigma_inv, obstime, params_0, K, peri
         
     return C
 
+def fisher_n_keplerian_gamma(J_kep_0, jac, Sigma_inv, obstime, K, period, phi, gamma_mask,
+                           ecc=0, omega=0, eccentric=False):
+    if eccentric:
+        if ecc == 0:
+            ecc = 1e-6 # pad eccentricity to avoid undefined omega
+
+        params=jnp.array([K, period, phi, ecc, omega], dtype=float)
+    else:
+        params=jnp.array([K, period, phi])
+
+    J_kep = jac(params, obstime)
+        
+    J = np.concatenate((J_kep, J_kep_0, gamma_mask.T), axis=1)
+    
+    B=J.T @ Sigma_inv @ J
+
+
+    try:
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="Ill-conditioned matrix")
+            C=linalg.solve(B, np.identity(len(params)+np.shape(J_kep_0)[1]+len(gamma_mask)))
+    except linalg.LinAlgError:
+        # print('Singular matrix')
+        C=np.full(np.shape(B),np.nan)
+        
+    return C
+
+
 def fisher_single_planet(Sigma_inv, obstime, gamma_mask, mstar,
                          mass, period, phi_basis,
                          ecc=0, omega_basis=None, eccentric=False):
@@ -195,6 +223,11 @@ def fisher_grid_series_two(Sigma_inv, obstime, gamma_mask, mstar,
                        m_basis, p_basis, phi_basis, params_0,
                        ecc_basis=None, omega_basis=None, eccentric=False):
 
+    if params_0[3] == 0:
+        params_0[3] = 1e-6 # pad eccentricity to avoid undefined omega
+
+    J_kep_0 = jac_ecc(params_0, obstime)
+
     if eccentric:
         
         Ck=np.zeros((len(m_basis),len(p_basis),len(phi_basis),len(ecc_basis),len(omega_basis)))
@@ -209,7 +242,7 @@ def fisher_grid_series_two(Sigma_inv, obstime, gamma_mask, mstar,
                 for h, phi in enumerate(phi_basis):
                     for e, ecc in enumerate(ecc_basis):
                         for w, omega in enumerate(omega_basis):
-                            C = fisher_two_keplerian_gamma(jac_ecc, jac_ecc, Sigma_inv, obstime, params_0, K, period, phi, gamma_mask,
+                            C = fisher_n_keplerian_gamma(J_kep_0, jac_ecc, Sigma_inv, obstime, K, period, phi, gamma_mask,
                                                        ecc=ecc, omega=omega, eccentric=True)
                 
                             Ck[k][p][h][e][w]=C[0][0]
@@ -231,7 +264,7 @@ def fisher_grid_series_two(Sigma_inv, obstime, gamma_mask, mstar,
             for p, period in enumerate(p_basis):
                 K = K_from_mass(mass, period, mstar=mstar)
                 for h, phi in enumerate(phi_basis):
-                    C = fisher_two_keplerian_gamma(jac_ecc, jac_circ, Sigma_inv, obstime, params_0, K, period, phi, gamma_mask)
+                    C = fisher_n_keplerian_gamma(J_kep_0, jac_circ, Sigma_inv, obstime, K, period, phi, gamma_mask)
         
                     Ck[k][p][h]=C[0][0]
                     Cp[k][p][h]=C[1][1]
