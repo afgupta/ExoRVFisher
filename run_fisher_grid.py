@@ -73,6 +73,9 @@ if __name__ == "__main__":
         parallel (-l, bool): if True, enables multithreading to calculate Fisher
                              information for multiple parameter combinations in
                              parallel
+        nknown (-k, int): number of known planets in the system, excluding the 
+                          newest planet for which Fisher information is being
+                          computed
         nthreads (-t, int): number of threads to use for parallel computation
         readcovar (-r, bool): if True, reads covariance matrix from existing file
         save (-s, bool): if True, saves the covariance matrix and its inverse
