@@ -8,8 +8,12 @@ Clone the repository (`git clone https://github.com/afgupta/ExoRVFisher`) and in
 * `pandas`
 * `scipy`
 * `matplotlib` (if using plotting features)
-* `jax`<0.6 (*must* be <0.6 for compatibility with `exoplanet-core`)
-* [`exoplanet-core`](https://github.com/exoplanet-dev/exoplanet-core) (install as `"python3 -m pip install "exoplanet-core[jax]"`)
+* `jax`
+* `jaxoplanet`
+
+Note that the following dependencies and requirements are **no longer necessary** as of v0.1.0
+* `exoplanet-core` has been replaced with `jaxoplanet`
+* consequently, `jax` no longer needs to be capped at <0.6; `ExoRVFisher` has been tested with `jax` v0.12.1
 
 # Code Description
 
@@ -45,3 +49,5 @@ following command line inputs:
 **02B**: `python3 -m run_fisher_grid Example TestStar2 02B -i example_observations_2.csv -g test02B.config -s -p`
 
 **03A**: `python3 -m run_fisher_progression Example TestPlanet1 03A -i example_observations_3.csv -g test03A.config -e -s -p`
+
+**03B**: `python3 -m run_fisher_progression Example TestPlanet1 03B -i example_observations_3.csv -g test03A.config -e -s -p -k 2`
