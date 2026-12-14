@@ -49,3 +49,5 @@ following command line inputs:
 **02B**: `python3 -m run_fisher_grid Example TestStar2 02B -i example_observations_2.csv -g test02B.config -s -p`
 
 **03A**: `python3 -m run_fisher_progression Example TestPlanet1 03A -i example_observations_3.csv -g test03A.config -e -s -p`
+
+**03B**: `python3 -m run_fisher_progression Example TestPlanet1 03B -i example_observations_3.csv -g test03A.config -e -s -p -k 2`
